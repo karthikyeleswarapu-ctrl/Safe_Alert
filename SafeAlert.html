@@ -14,7 +14,7 @@ content="width=device-width,initial-scale=1.0">
 <link
 rel="stylesheet"
 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <style>
 
 *{
@@ -341,12 +341,23 @@ color:#1976ff;
         placeholder="Email"
         style="width:100%;max-width:350px;padding:15px;margin-bottom:15px;border:none;border-radius:12px;background:#111;color:white;">
 
+<div style="position:relative;width:100%;max-width:350px;">
+
     <input
         id="loginPassword"
         type="password"
         placeholder="Password"
-        style="width:100%;max-width:350px;padding:15px;margin-bottom:20px;border:none;border-radius:12px;background:#111;color:white;">
+        style="width:100%;padding-right:50px;">
 
+    <span
+        onclick="togglePassword()"
+        style="position:absolute;right:15px;top:50%;transform:translateY(-50%);cursor:pointer;">
+
+        <i id="eyeIcon" class="material-icons">visibility</i>
+
+    </span>
+
+</div>
     <button
         onclick="login()"
         style="width:100%;max-width:350px;padding:15px;background:#1976ff;color:white;border:none;border-radius:12px;font-size:18px;margin-bottom:10px;">
@@ -675,9 +686,14 @@ placeholder="Email (Optional)">
 <button
 class="primary-btn"
 onclick="saveProfile()">
-
 Save Profile
+</button>
 
+<button
+class="primary-btn"
+style="background:#d32f2f;"
+onclick="logout()">
+Logout
 </button>
 
 <div
@@ -1477,6 +1493,21 @@ getLocation();
 );
 
 };
+
+function togglePassword() {
+
+    const password = document.getElementById("loginPassword");
+    const eye = document.getElementById("eyeIcon");
+
+    if (password.type === "password") {
+        password.type = "text";
+        eye.textContent = "visibility_off";
+    } else {
+        password.type = "password";
+        eye.textContent = "visibility";
+    }
+
+}
 
 </script>
 </div>

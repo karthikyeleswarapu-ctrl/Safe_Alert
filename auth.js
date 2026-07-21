@@ -30,7 +30,12 @@ window.login = async function () {
 };
 
 window.logout = async function () {
-  await signOut(auth);
+    try {
+        await signOut(auth);
+        alert("Logged out successfully!");
+    } catch (e) {
+        alert(e.message);
+    }
 };
 
 onAuthStateChanged(auth, (user) => {
