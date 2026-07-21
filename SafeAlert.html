@@ -407,7 +407,7 @@ Refresh Location
 
 </button>
 
-<div class="live-box">
+<div class="live-box"> 
 
 <div class="live-icon">
 
@@ -429,8 +429,77 @@ Waiting...
 
 </div>
 
+<div class="card">
+
+    <h3>📡 Live GPS Tracker</h3>
+
+    <p id="trackingStatus">
+        Not Sharing
+    </p>
+
+    <button
+        class="primary-btn"
+        onclick="startLiveTracking()">
+
+        Start Live Tracking
+
+    </button>
+
+    <br><br>
+
+    <button
+        class="secondary-btn"
+        onclick="stopLiveTracking()">
+
+        Stop Sharing
+
+    </button>
+
+</div>   
+    
+<div class="card">
+
+    <h3>📍 Friend Live Location</h3>
+
+    <input
+        id="friendUid"
+        type="text"
+        placeholder="Enter Friend UID">
+
+    <br><br>
+
+    <button
+        class="primary-btn"
+        onclick="watchFriend(document.getElementById('friendUid').value)">
+
+        Track Friend
+
+    </button>
+
+    <br><br>
+
+    <iframe
+        id="friendMap"
+        width="100%"
+        height="300"
+        style="border:0;border-radius:12px;"
+        loading="lazy">
+    </iframe>
+
 </div>
 
+<div class="sos-wrap">
+
+    <button
+        class="sos-btn"
+        onclick="sendSOS()">
+
+        SOS
+
+    </button>
+
+</div>    
+    
 <div class="sos-wrap">
 
 <button
@@ -601,7 +670,37 @@ style="margin-top:18px">
 Saved Contacts
 
 </h3>
+<div class="card">
 
+    <h3>👥 Friend Live Tracker</h3>
+
+    <input
+        id="friendUID"
+        type="text"
+        placeholder="Enter Friend UID">
+
+    <button
+        class="primary-btn"
+        onclick="watchFriend(document.getElementById('friendUID').value)">
+
+        Track Friend
+
+    </button>
+
+</div>
+
+<iframe
+    id="friendMap"
+    width="100%"
+    height="350"
+    style="
+        width:100%;
+        margin-top:15px;
+        border:none;
+        border-radius:20px;
+        background:#111;
+    ">
+</iframe>
 <div
 id="safetyContacts">
 
@@ -689,6 +788,24 @@ onclick="saveProfile()">
 Save Profile
 </button>
 
+<button
+class="primary-btn"
+style="background:#4CAF50;margin-top:12px;"
+onclick="copyUID()">
+
+📋 Copy My UID
+
+</button>
+    
+<button
+class="primary-btn"
+style="background:#2196F3;margin-top:12px;"
+onclick="shareUID()">
+
+📤 Share My UID
+
+</button>    
+    
  <button
 class="primary-btn"
 style="background:#d32f2f;margin-top:12px;"
@@ -703,12 +820,37 @@ Logout
 id="profileInfo"
 class="profile-info">
 
-No profile saved
+<br>
 
-</div>
+<div class="card">
 
-</div>
+    <h3>Your UID</h3>
 
+    <p
+        id="myUID"
+        style="word-break:break-all;color:#00e676;">
+
+        Loading...
+
+    </p>
+
+    <button
+        class="primary-btn"
+        onclick="navigator.clipboard.writeText(document.getElementById('myUID').innerText)">
+
+        Copy UID
+
+    </button>
+    <button
+    class="primary-btn"
+    style="background:#00a651;margin-top:10px;"
+    onclick="shareUID()">
+
+    Share UID
+
+</button>
+</div>    
+    
 </section>
 
 <!-- BOTTOM NAV -->
@@ -774,746 +916,8 @@ class="fa-solid fa-user"></i>
 </nav>
 <script type="module" src="firebase.js"></script>
 <script type="module" src="auth.js"></script>
-<script>
-
-let lat=null;
-let lng=null;
-
-let lastShake=0;
-
-/* STORAGE */
-
-function read(key,fallback=[]){
-
-try{
-
-return JSON.parse(
-localStorage.getItem(key)
-)||fallback;
-
-}
-
-catch{
-
-return fallback;
-
-}
-
-}
-
-function write(key,value){
-
-localStorage.setItem(
-key,
-JSON.stringify(value)
-);
-
-}
-
-/* STATS */
-
-function updateStats(){
-
-const contacts=
-read(
-"contacts",
-[]
-).length;
-
-const history=
-read(
-"history",
-[]
-).length;
-
-if(
-contactCount
-)
-contactCount.innerText=
-contacts;
-
-if(
-alertCount
-)
-alertCount.innerText=
-history;
-
-}
-
-/* LOCATION */
-
-async function getLocation(){
-
-const box=
-document.getElementById(
-"location"
-);
-
-const live=
-document.getElementById(
-"liveLocation"
-);
-
-return new Promise(
-
-(resolve)=>{
-
-if(
-!navigator.geolocation
-){
-
-box.innerHTML=
-"❌ GPS unsupported";
-
-resolve(false);
-
-return;
-
-}
-
-box.innerHTML=
-
-"📍 Fetching location...";
-
-navigator.geolocation
-.getCurrentPosition(
-
-(pos)=>{
-
-lat=
-pos.coords.latitude;
-
-lng=
-pos.coords.longitude;
-
-box.innerHTML=
-
-`
-📍 Location Ready
-
-<br><br>
-
-Lat:
-${lat.toFixed(6)}
-
-<br>
-
-Lng:
-${lng.toFixed(6)}
-`;
-
-if(
-live
-){
-
-live.innerHTML=
-
-`
-${lat.toFixed(6)}
-
-,
-${lng.toFixed(6)}
-
-<br>
-
-±${Math.round(
-pos.coords.accuracy
-)}m
-`;
-
-}
-
-resolve(true);
-
-},
-
-(err)=>{
-
-if(
-err.code===1
-){
-
-box.innerHTML=
-
-`
-❌ Permission denied
-
-<br><br>
-
-Tap Refresh Location
-`;
-
-}
-
-else{
-
-box.innerHTML=
-
-`
-❌ Unable to fetch
-`;
-
-}
-
-if(
-live
-)
-live.innerHTML=
-"Waiting...";
-
-resolve(false);
-
-},
-
-{
-
-enableHighAccuracy:true,
-
-timeout:15000,
-
-maximumAge:0
-
-}
-
-);
-
-}
-
-);
-
-}
-
-/* CONTACTS */
-
-function saveContact(){
-
-const name=
-document
-.getElementById(
-"name"
-);
-
-const phone=
-document
-.getElementById(
-"phone"
-);
-
-if(
-!name.value||
-!phone.value
-){
-
-alert(
-"Enter details"
-);
-
-return;
-
-}
-
-const list=
-read(
-"contacts",
-[]
-);
-
-list.push({
-
-name:
-name.value,
-
-phone:
-phone.value
-
-});
-
-write(
-"contacts",
-list
-);
-
-name.value="";
-phone.value="";
-
-showContacts();
-
-showSafety();
-
-updateStats();
-
-}
-
-function deleteContact(i){
-
-const list=
-read(
-"contacts",
-[]
-);
-
-list.splice(
-i,
-1
-);
-
-write(
-"contacts",
-list
-);
-
-showContacts();
-
-showSafety();
-
-updateStats();
-
-}
-
-function showContacts(){
-
-const box=
-contactList;
-
-box.innerHTML="";
-
-const data=
-read(
-"contacts",
-[]
-);
-
-if(
-data.length===0
-){
-
-box.innerHTML=
-
-`
-<div class="card">
-
-No contacts
-
-</div>
-`;
-
-return;
-
-}
-
-data.forEach(
-
-(c,i)=>{
-
-box.innerHTML+=
-
-`
-
-<div class="contact">
-
-👤 ${c.name}
-
-<br><br>
-
-📞 ${c.phone}
-
-<br><br>
-
-<button
-class="primary-btn"
-
-onclick=
-
-"deleteContact(${i})">
-
-Delete
-
-</button>
-
-</div>
-
-`;
-
-}
-
-);
-
-}
-
-/* PROFILE */
-
-function saveProfile(){
-
-write(
-"profile",
-{
-
-name:
-profileName.value,
-
-phone:
-profilePhone.value,
-
-email:
-profileEmail.value
-
-}
-
-);
-
-showProfile();
-
-alert(
-"Saved"
-);
-
-}
-
-function showProfile(){
-
-const p=
-read(
-"profile",
-{}
-);
-
-profileInfo.innerHTML=
-
-`
-
-👤 ${p.name||"-"}
-
-<br><br>
-
-📞 ${p.phone||"-"}
-
-<br><br>
-
-📧 ${p.email||"-"}
-
-`;
-
-}
-
-/* HISTORY */
-
-function showHistory(){
-
-historyList.innerHTML="";
-
-read(
-"history",
-[]
-)
-.slice()
-.reverse()
-.forEach(
-
-x=>{
-
-historyList.innerHTML+=
-
-`
-
-<div class="history">
-
-🚨 SOS Sent
-
-<br><br>
-
-${x.time}
-
-</div>
-
-`;
-
-}
-
-);
-
-updateStats();
-
-}
-
-/* SOS */
-
-async function sendSOS(){
-
-const ok=
-await getLocation();
-
-if(
-!ok
-){
-
-alert(
-"Location required"
-);
-
-return;
-
-}
-
-const contacts=
-read(
-"contacts",
-[]
-);
-
-if(
-contacts.length===0
-){
-
-alert(
-"Add contacts"
-);
-
-return;
-
-}
-
-const p=
-read(
-"profile",
-{}
-);
-
-const map=
-
-`https://maps.google.com/?q=${lat},${lng}`;
-
-const msg=
-
-`🚨 EMERGENCY ALERT
-
-👤 ${p.name||"User"}
-
-📞 ${p.phone||"-"}
-
-📍 ${map}
-
-Sent via SafeAlert`;
-
-let history=
-read(
-"history",
-[]
-);
-
-history.push({
-
-time:
-new Date()
-.toLocaleString(),
-
-map
-
-});
-
-write(
-"history",
-history);
-
-showHistory();
-
-window.location.href=
-
-`sms:${contacts.map(
-x=>x.phone
-).join(",")}?body=${encodeURIComponent(msg)}`;
-
-}
-
-/* CALL */
-
-function callNumber(n){
-
-window.location.href=
-`tel:${n}`;
-
-}
-
-function showSafety(){
-
-safetyContacts.innerHTML="";
-
-read(
-"contacts",
-[]
-)
-.forEach(
-
-c=>{
-
-safetyContacts.innerHTML+=
-
-`
-
-<div class="contact">
-
-👤 ${c.name}
-
-<br><br>
-
-<button
-class="primary-btn"
-
-onclick=
-
-"callNumber('${c.phone}')">
-
-Call
-
-</button>
-
-</div>
-
-`;
-
-}
-
-);
-
-}
-
-/* SHAKE */
-
-window.addEventListener(
-
-"devicemotion",
-
-(e)=>{
-
-const a=
-e.accelerationIncludingGravity;
-
-if(
-!a
-)return;
-
-const force=
-
-Math.abs(a.x)+
-Math.abs(a.y)+
-Math.abs(a.z);
-
-if(
-force>40
-){
-
-const now=
-Date.now();
-
-if(
-now-lastShake<5000
-)
-return;
-
-lastShake=now;
-
-if(
-confirm(
-"Send SOS?"
-)
-){
-
-sendSOS();
-
-}
-
-}
-
-}
-
-);
-
-/* NAV */
-
-function tab(id,el){
-
-document
-.querySelectorAll(
-".page"
-)
-.forEach(
-x=>
-x.classList.remove(
-"active"
-)
-);
-
-document
-.getElementById(
-id
-)
-.classList.add(
-"active"
-);
-
-document
-.querySelectorAll(
-".item"
-)
-.forEach(
-x=>
-x.classList.remove(
-"selected"
-)
-);
-
-el.classList.add(
-"selected"
-);
-
-}
-
-/* START */
-
-window.onload=()=>{
-
-showContacts();
-
-showProfile();
-
-showHistory();
-
-showSafety();
-
-updateStats();
-
-/* ask permission */
-
-setTimeout(
-
-()=>{
-
-getLocation();
-
-},
-
-800
-
-);
-
-};
-
-function togglePassword() {
-
-    const password = document.getElementById("loginPassword");
-    const eye = document.getElementById("eyeIcon");
-
-    if (password.type === "password") {
-        password.type = "text";
-        eye.textContent = "visibility_off";
-    } else {
-        password.type = "password";
-        eye.textContent = "visibility";
-    }
-
-}
-
-</script>
+<script type="module" src="firestore.js"></script>
+<script type="module" src="app.js"></script>
 </div>
 </body>
-
 </html>
